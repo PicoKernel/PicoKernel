@@ -15,11 +15,17 @@
  *
  * Known limitations:
  * - Depends entirely on pico-sdk
+ * - Wait functions depend on the SDK default alarm pool and degrade to a busy wait if it is unavailable
  *
+ * @todo [Driver] [Test] Measure idle wake rate on hardware and confirm the default alarm pool really sleeps.
+ * @todo [Driver] [Test] Record which hardware alarms are claimed (default pool, cyw43, stdio_usb).
+ * @todo [Driver] [Enhancement] Alarm callbacks through the SDK alarm pool.
  */
 
 #include "hw_timer.h"
 #include <pico/time.h>
+#include <pico/types.h>
+#include <hardware/sync.h>
 #include <stdint.h>
 
 void d_timer_init(void)
@@ -40,4 +46,24 @@ uint32_t d_timer_now_ms(void)
 uint64_t d_timer_now_us(void)
 {
     return to_us_since_boot(get_absolute_time());
+}
+
+/**
+ * @brief Waits until the absolute deadline or an event. Wraps best_effort_wfe_or_timeout().
+ */
+bool d_timer_wait_until_us(uint64_t deadline_us)
+{
+    if (deadline_us > (uint64_t)INT64_MAX) {
+        deadline_us = (uint64_t)INT64_MAX;
+    }
+
+    return best_effort_wfe_or_timeout(from_us_since_boot(deadline_us));
+}
+
+/**
+ * @brief Waits for an event or interrupt with no deadline. Wraps __wfe().
+ */
+void d_timer_wait_event(void)
+{
+    __wfe();
 }

@@ -22,6 +22,7 @@
  * - Depends entirely on timer driver correctness
  * - No time synchronization (pure monotonic source)
  * - No protection against misuse of timestamps from other sources
+ * - Wait functions may return early (inherited from the timer driver)
  *
  * @todo [Kernel] [Enhancement] Time Sync from different sources to be implemented.
  */
@@ -62,4 +63,35 @@ uint64_t k_uptime_us(void)
 bool k_time_elapsed(uint32_t timestamp, uint32_t duration_ms)
 {
     return (k_uptime_ms() - timestamp) >= duration_ms;
+}
+
+/**
+ * @brief Waits until the absolute deadline or an event. Direct wrapper over the timer driver.
+ */
+bool k_timer_wait_until_us(uint64_t deadline_us)
+{
+    return d_timer_wait_until_us(deadline_us);
+}
+
+/**
+ * @brief Waits for a relative timeout or an event. Computes one absolute deadline, saturating on overflow.
+ */
+bool k_timer_wait_for_us(uint64_t timeout_us)
+{
+    uint64_t now_us = k_uptime_us();
+    uint64_t deadline_us = (uint64_t)INT64_MAX;
+
+    if (timeout_us < deadline_us - now_us) {
+        deadline_us = now_us + timeout_us;
+    }
+
+    return k_timer_wait_until_us(deadline_us);
+}
+
+/**
+ * @brief Waits for an event or interrupt with no deadline. Direct wrapper over the timer driver.
+ */
+void k_timer_wait_event(void)
+{
+    d_timer_wait_event();
 }
