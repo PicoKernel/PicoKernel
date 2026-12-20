@@ -80,6 +80,9 @@ Fill in the PR title, summary, and test evidence per the checklist above before 
 | Memory safety, debug gates, panic policy | [Security Principles](https://picokernel.codeberg.page/PicoDocs/security_principles.html) |
 | Licensing, testing, review conduct | [Contributor Expectations](https://picokernel.codeberg.page/PicoDocs/contributor_expectations.html) |
 | API reference by layer | [Technical Documentation](https://picokernel.codeberg.page/PicoDocs/technical_docs.html) |
+| Project roadmap | [ROADMAP.md](ROADMAP.md) |
+| Reporting security issues | [SECURITY.md](SECURITY.md) |
+| Community standards | [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md) |
 
 ---
 

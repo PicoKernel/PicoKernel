@@ -45,7 +45,7 @@
  * | Layer | Group | What is documented |
  * |-------|-------|--------------------|
  * | Kernel | @subpage kernel | Allocator, scheduler, IPC, panic handler, init sequence, kernel state machine |
- * | Drivers | @subpage drivers | UART, SPI, I2C, GPIO, hardware timer, flash driver |
+ * | Drivers | @subpage drivers | CYW43 Wi-Fi, flash filesystem, hardware timer |
  * | Modules | @subpage modules | NFC, sub-GHz RF, HID, UI, IR, packet capture, Wi-Fi scan |
  * | Interfaces | @subpage interface | Serial shell, web terminal |
  *
@@ -102,10 +102,10 @@
  * Modules are application-level subsystems. They register tasks with the
  * kernel scheduler and communicate via IPC. They have no direct hardware access.
  *
- * | Module | Purpose | Milestone |
- * |--------|---------|-----------|
- * | **Wi-Fi scan** | Scan for visible 802.11 networks | M7 |
- * | **Packet capture** | Raw 802.11 frame capture in monitor mode | M8 |
+ * | Module | Purpose | Status |
+ * |--------|---------|--------|
+ * | **Wi-Fi scan** | Scan for visible 802.11 networks | Available |
+ * | **Packet capture** | Raw 802.11 frame capture in monitor mode | Available |
  * | **NFC** | NFC tag read/write | Planned |
  * | **Sub-GHz RF** | Sub-GHz radio operations | Planned |
  *
@@ -119,9 +119,9 @@
  * external systems and route all requests through Kernel APIs.
  * They never call drivers directly.
  *
- * | Interface | Description | Milestone |
- * |-----------|-------------|-----------|
- * | **Serial shell** | Interactive command shell over UART | M9 |
+ * | Interface | Description | Status |
+ * |-----------|-------------|--------|
+ * | **Serial shell** | Interactive command shell over USB serial | In development |
  * | **Web terminal** | Browser-accessible terminal interface | Planned |
  *
  * ---
@@ -141,9 +141,9 @@
  * @code
  * src/
  *   kernel/         - Allocator, scheduler, IPC, panic, init
- *   drivers/        - UART, SPI, I2C, GPIO, timer, flash, CYW43
+ *   drivers/        - CYW43 Wi-Fi, flash filesystem, hardware timer
  *   modules/        - Wi-Fi, packet capture, NFC, sub-GHz
- *   interfaces/     - Serial shell, web terminal
+ *   interface/      - Console, line editor, serial shell (in development)
  * include/
  *   version.h       - Single authoritative version string
  * @endcode
@@ -157,7 +157,7 @@
  * | @ref arch_overview "Architecture Overview" | Layer model and rules |
  * | @ref coding_style "Coding Style" | Code conventions used throughout |
  * | @ref security_principles "Security Principles" | Security requirements for kernel code |
- * | @ref milestones "Milestones & Roadmap" | What is implemented and what is planned |
+ * | [Roadmap](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/ROADMAP.md) | What is implemented and what is planned |
  *
  * ---
  *

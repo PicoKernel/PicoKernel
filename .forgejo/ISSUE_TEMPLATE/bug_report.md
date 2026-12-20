@@ -1,28 +1,37 @@
 ---
 name: Bug Report
-about: Something is broken
-labels: bug
+about: Report a defect in PicoKernel
+labels: Bug
 ---
 
-## Description
-<!-- What went wrong? -->
+> Do not report security vulnerabilities here. Follow the process in
+> [SECURITY.md](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/SECURITY.md) instead.
 
-## Expected Behaviour
+## Summary
+<!-- One or two sentences describing the defect. -->
 
-## Actual Behaviour
+## Environment
+
+- Firmware version or commit:
+- Board: <!-- e.g. Raspberry Pi Pico 2 W, emulator -->
+- Toolchain: <!-- arm-none-eabi-gcc version, pico-sdk version -->
+- Build options: <!-- e.g. KERNEL_DEBUG=ON -->
 
 ## Steps to Reproduce
 
 1.
 2.
+3.
 
-## Environment
+## Expected Behaviour
 
-- Hardware: Pico 2W / emulator
-- Build hash / tag :
+## Actual Behaviour
 
 ## Logs / Output
 
-\```
-paste here
-\```
+```
+paste serial output here
+```
+
+## Additional Context
+<!-- Frequency, related issues, workarounds, anything else relevant. -->

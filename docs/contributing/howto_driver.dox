@@ -1,0 +1,194 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0
+ * SPDX-FileCopyrightText: 2025 PicoKernel Contributors
+ */
+
+/**
+ * @file howto_driver.dox
+ * @author PicoKernel Project
+ * @date 14-12-2026
+ * @brief Guide: adding a new hardware driver.
+ */
+
+/**
+ * @page howto_driver How to Add a Driver
+ *
+ * **← Back** @ref index "Developer Wiki"
+ * | **Next →** @ref howto_module "How to Add a Module"
+ *
+ * ---
+ *
+ * ## Quick Links
+ *
+ * | | |
+ * |-|-|
+ * | @ref arch_overview "Architecture Overview" | @ref coding_style "Coding Style" |
+ * | @ref docs_style "Documentation Style" | @ref security_principles "Security Principles" |
+ * | @ref howto_module "How to Add a Module" | @ref howto_todos "Tracking Work with TODOs" |
+ *
+ * ---
+ *
+ * ## Before You Start
+ *
+ * - You can build the firmware (see the README) and flash a Pico 2 W.
+ * - You have read @ref arch_overview "Architecture Overview", @ref coding_style "Coding Style" and @ref docs_style "Documentation Style". PRs that break the layer rules or skip documentation are not merged.
+ * - You have checked the open issues, so nobody else is building the same driver.
+ *
+ * The examples below use a made-up `gpio_out` driver. Do not commit it.
+ *
+ * ---
+ *
+ * ## What a Driver Is
+ *
+ * A driver is a thin layer between the hardware and the rest of the system.
+ *
+ * | Rule | Detail |
+ * |------|--------|
+ * | Location | `src/drivers/<name>/<name>.c` and `<name>.h` |
+ * | Naming | Public functions `d_<name>_*`, internal symbols `d__*` |
+ * | May call | The Pico SDK and hardware registers |
+ * | Called by | The kernel only. Modules and interfaces reach hardware through a kernel API |
+ * | Policy | None. A driver exposes the hardware. The kernel decides when and why to use it |
+ *
+ * Existing drivers to read first: `hw_timer` (the smallest), `flash_fs`, `cyw43_wifi`.
+ *
+ * ---
+ *
+ * ## Step 1: Plan the API
+ *
+ * - List what the hardware needs: pins, bus, clock, init order.
+ * - Keep calls short and non-blocking. The scheduler is cooperative, so a driver call that waits stalls every task.
+ * - Report failures to the caller with a return value. The kernel decides whether a failure is fatal.
+ * - Validate every value that comes from a caller, such as pin numbers and buffer lengths.
+ * - Prefer passing pins and addresses in through the API over hardcoding them.
+ *
+ * ---
+ *
+ * ## Step 2: Create the Files
+ *
+ * ```
+ * src/drivers/gpio_out/gpio_out.h
+ * src/drivers/gpio_out/gpio_out.c
+ * ```
+ *
+ * CMake finds new `.c` files on its own (`GLOB_RECURSE` with `CONFIGURE_DEPENDS`), so no CMake edit is needed for new files. If the driver needs a Pico SDK library that is not already linked, such as `hardware_spi` or `hardware_i2c`, add it to `target_link_libraries` in `CMakeLists.txt`.
+ *
+ * Start both files from the templates in @ref docs_style "Documentation Style". Use the include guard `PICOKERNEL_DRIVERS_GPIO_OUT_H` and `@ingroup drivers`.
+ *
+ * Header, with Doxygen comments left out here for brevity (every public function needs `@brief`, `@param` and `@return`):
+ *
+ * @code{.c}
+ * #ifndef PICOKERNEL_DRIVERS_GPIO_OUT_H
+ * #define PICOKERNEL_DRIVERS_GPIO_OUT_H
+ *
+ * #include <stdbool.h>
+ * #include <stdint.h>
+ *
+ * #define D_GPIO_OUT_PIN_COUNT (30U)
+ *
+ * bool d_gpio_out_init(uint8_t pin);
+ * bool d_gpio_out_set(uint8_t pin, bool level);
+ *
+ * #endif
+ * @endcode
+ *
+ * Source:
+ *
+ * @code{.c}
+ * #include "gpio_out.h"
+ * #include <hardware/gpio.h>
+ *
+ * static bool d__ready[D_GPIO_OUT_PIN_COUNT];
+ *
+ * bool d_gpio_out_init(uint8_t pin)
+ * {
+ *     if (pin >= D_GPIO_OUT_PIN_COUNT) {
+ *         return false;
+ *     }
+ *     gpio_init(pin);
+ *     gpio_set_dir(pin, GPIO_OUT);
+ *     gpio_put(pin, false);
+ *     d__ready[pin] = true;
+ *     return true;
+ * }
+ *
+ * bool d_gpio_out_set(uint8_t pin, bool level)
+ * {
+ *     if ((pin >= D_GPIO_OUT_PIN_COUNT) || !d__ready[pin]) {
+ *         return false;
+ *     }
+ *     gpio_put(pin, level);
+ *     return true;
+ * }
+ * @endcode
+ *
+ * ---
+ *
+ * ## Step 3: Expose It Through the Kernel
+ *
+ * Nothing outside the kernel may include a driver header. Add a small kernel subsystem that wraps the driver, as `time.c` wraps `hw_timer`.
+ *
+ * @code{.c}
+ * // src/kernel/gpio/gpio.c
+ * #include "gpio.h"
+ * #include "gpio_out/gpio_out.h"
+ *
+ * bool k_gpio_set(uint8_t pin, bool level)
+ * {
+ *     return d_gpio_out_set(pin, level);
+ * }
+ * @endcode
+ *
+ * The kernel prefix is `k_`. If the driver needs initialising, call its init function from `k_init()` in `src/kernel/init/kinit.c`, after everything it depends on. Check the existing order there before adding a line.
+ *
+ * ---
+ *
+ * ## Step 4: Document It
+ *
+ * - Full Doxygen on every public function in the header, with `@ingroup drivers`.
+ * - A "Constraints" and a "Security" section in the header comment.
+ * - A "Known limitations" section in the `.c` file, and a `@todo` for every known gap. See @ref howto_todos "Tracking Work with TODOs".
+ * - Add the driver to the driver lists in `docs/mainpage.dox` and `docs/contributing/technical_docs.dox`.
+ *
+ * ---
+ *
+ * ## Step 5: Build and Test
+ *
+ * ```
+ * mkdir -p build && cd build
+ * cmake .. -DPICO_BOARD=pico2_w
+ * cmake --build . -j$(nproc)
+ * ```
+ *
+ * Add `-DKERNEL_DEBUG=ON` for debug output. To flash, hold BOOTSEL while connecting USB and copy `build/PicoKernel.uf2` to the drive that appears.
+ *
+ * There is no automated test framework yet. Your PR must show clean build output and the serial output that demonstrates the behaviour, and it must say what you exercised and what you observed.
+ *
+ * ---
+ *
+ * ## Common Mistakes
+ *
+ * | Mistake | Fix |
+ * |---------|-----|
+ * | A module or interface includes a driver header | Add or use a kernel API instead |
+ * | A busy-wait loop in a driver | Return immediately, or let the caller poll |
+ * | No validation of pin, length or index arguments | Check them and return an error |
+ * | Debug `printf` left in | Gate diagnostics behind `#ifdef KERNEL_DEBUG` |
+ * | Missing `@ingroup drivers` or `@todo` labels | Follow @ref docs_style "Documentation Style" |
+ *
+ * ---
+ *
+ * ## Checklist
+ *
+ * - [ ] Files under `src/drivers/<name>/`, naming `d_` and `d__`
+ * - [ ] Only the Pico SDK is called from the driver
+ * - [ ] Kernel wrapper added, and `k_init()` updated if needed
+ * - [ ] SPDX headers, full Doxygen and `@ingroup drivers`
+ * - [ ] Inputs validated, failures returned to the caller
+ * - [ ] Builds without warnings, hardware test output in the PR
+ * - [ ] Driver lists in the docs updated
+ *
+ * ---
+ *
+ * **← Back** @ref index "Developer Wiki"
+ * | **Next →** @ref howto_module "How to Add a Module"
+ */

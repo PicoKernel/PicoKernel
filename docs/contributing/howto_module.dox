@@ -1,0 +1,224 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0
+ * SPDX-FileCopyrightText: 2025 PicoKernel Contributors
+ */
+
+/**
+ * @file howto_module.dox
+ * @author PicoKernel Project
+ * @date 14-12-2026
+ * @brief Guide: adding a new module.
+ */
+
+/**
+ * @page howto_module How to Add a Module
+ *
+ * **← Back** @ref howto_driver "How to Add a Driver"
+ * | **Next →** @ref howto_todos "Tracking Work with TODOs"
+ *
+ * ---
+ *
+ * ## Quick Links
+ *
+ * | | |
+ * |-|-|
+ * | @ref index "Developer Wiki" | @ref arch_overview "Architecture Overview" |
+ * | @ref coding_style "Coding Style" | @ref docs_style "Documentation Style" |
+ * | @ref howto_driver "How to Add a Driver" | @ref howto_todos "Tracking Work with TODOs" |
+ *
+ * ---
+ *
+ * ## Before You Start
+ *
+ * - You can build the firmware (see the README) and flash a Pico 2 W.
+ * - You have read @ref arch_overview "Architecture Overview", @ref coding_style "Coding Style" and @ref docs_style "Documentation Style".
+ * - You have checked the open issues, so nobody else is building the same module.
+ *
+ * This guide describes the in-tree module pattern used today, for example `pkt_logger`. Modules are compiled into the firmware. The examples below use a made-up `heartbeat` module. Do not commit it.
+ *
+ * @note The serial shell is still in development, so a module cannot be started from a command yet. Modules are started from an init function that `main()` calls.
+ *
+ * ---
+ *
+ * ## What a Module Is
+ *
+ * A module is an application-level feature that runs as a cooperative task.
+ *
+ * | Rule | Detail |
+ * |------|--------|
+ * | Location | `src/modules/<name>/<name>.c` and `<name>.h` |
+ * | Naming | Public functions `m_<name>_*`, internal symbols `m__*` |
+ * | May call | Kernel APIs only: scheduler, time, print, Wi-Fi, IPC |
+ * | Must not call | Pico SDK functions or driver headers. If you need hardware, ask for a kernel API |
+ * | Execution | A task on core 0, run by the cooperative scheduler |
+ * | Memory | Module-owned static buffers sized for the worst case, as `pkt_logger` does |
+ *
+ * Existing module to read first: `pkt_logger`.
+ *
+ * ---
+ *
+ * ## Step 1: Create the Files
+ *
+ * ```
+ * src/modules/heartbeat/heartbeat.h
+ * src/modules/heartbeat/heartbeat.c
+ * ```
+ *
+ * CMake finds new `.c` files on its own, so no CMake edit is needed. Start both files from the templates in @ref docs_style "Documentation Style", with `@ingroup modules` and the include guard `PICOKERNEL_MODULES_HEARTBEAT_H`.
+ *
+ * ---
+ *
+ * ## Step 2: Define the API
+ *
+ * A module normally exposes one init function that returns `bool`. Document in the header when it may be called.
+ *
+ * @code{.c}
+ * #ifndef PICOKERNEL_MODULES_HEARTBEAT_H
+ * #define PICOKERNEL_MODULES_HEARTBEAT_H
+ *
+ * #include <stdbool.h>
+ * #include <stdint.h>
+ *
+ * // Needs full Doxygen: state that it must be called after k_init().
+ * bool m_heartbeat_init(uint32_t period_ms);
+ *
+ * #endif
+ * @endcode
+ *
+ * ---
+ *
+ * ## Step 3: Write the Task
+ *
+ * The scheduler calls your task function once per cycle. It must return quickly.
+ *
+ * @code{.c}
+ * #include "heartbeat.h"
+ * #include "print/kprint.h"
+ * #include "scheduler/scheduler.h"
+ * #include "time/time.h"
+ *
+ * static uint32_t m__period_ms;
+ * static uint32_t m__last_ms;
+ * static bool m__initialized = false;
+ *
+ * static task_status_t m__heartbeat_task(void)
+ * {
+ *     if (!k_time_elapsed(m__last_ms, m__period_ms)) {
+ *         return TASK_OK;
+ *     }
+ *     m__last_ms = k_uptime_ms();
+ *     (void)k_print("heartbeat\r\n"); // best effort: output may have no sink
+ *     return TASK_OK;
+ * }
+ *
+ * bool m_heartbeat_init(uint32_t period_ms)
+ * {
+ *     if (period_ms == 0U) {
+ *         return false;
+ *     }
+ *     m__period_ms = period_ms;
+ *     if (m__initialized) {
+ *         return true; // later calls only reconfigure
+ *     }
+ *     m__last_ms = k_uptime_ms();
+ *     k_scheduler_register("heartbeat", m__heartbeat_task);
+ *     m__initialized = true;
+ *     return true;
+ * }
+ * @endcode
+ *
+ * Task rules:
+ *
+ * | Rule | Why |
+ * |------|-----|
+ * | Return quickly, never wait in a loop | One slow task delays every other task |
+ * | Use `k_time_elapsed()` for delays | It stays correct when the 32-bit millisecond counter wraps |
+ * | Keep state in `static` variables with the `m__` prefix | Tasks have no arguments and run on the caller's stack |
+ * | The task name must stay valid for the task's lifetime | The scheduler keeps the pointer. A string literal is fine |
+ *
+ * Task return values:
+ *
+ * | Value | Effect |
+ * |-------|--------|
+ * | `TASK_OK` | Run again next cycle |
+ * | `TASK_YIELD` | Currently behaves like `TASK_OK` |
+ * | `TASK_DONE` | The task finished and is removed |
+ * | `TASK_ERROR` | The task failed and is removed |
+ *
+ * The task table is fixed (`MAX_TASKS`, currently 8, in `kinit.c`). `k_scheduler_register()` returns nothing, so when the table is full the task is silently not registered. Other subsystems also use slots.
+ *
+ * ---
+ *
+ * ## Step 4: Handle Events from Callbacks
+ *
+ * Some kernel APIs deliver events through a callback, such as the Wi-Fi monitor-mode receive callback. Follow the `pkt_logger` pattern:
+ *
+ * - Do the minimum in the callback: copy the data into a module buffer and set a flag.
+ * - Do the real work in the task, which clears the flag when finished.
+ * - Decide what happens when the buffer is still busy. `pkt_logger` drops the new frame.
+ * - Treat everything received as untrusted input and check lengths before copying.
+ *
+ * ---
+ *
+ * ## Step 5: Call It from `main()`
+ *
+ * `k_init()` must be the first call in `main()`. Registering a task before `k_scheduler_init()` has run panics, so call your init function after `k_init()`.
+ *
+ * `src/main.c` does not drive the scheduler yet. To try a module locally, use a scratch `main.c` like this and do not commit it:
+ *
+ * @code{.c}
+ * #include "console.h"
+ * #include "heartbeat/heartbeat.h"
+ * #include "init/kinit.h"
+ * #include "scheduler/scheduler.h"
+ *
+ * int main(void)
+ * {
+ *     k_init();
+ *     (void)i_console_init(); // routes k_print() to the USB console
+ *     (void)m_heartbeat_init(1000U);
+ *     for (;;) {
+ *         k_scheduler_run_once();
+ *     }
+ * }
+ * @endcode
+ *
+ * Open the USB serial port after flashing. The USB stdio setup waits for a host to connect, so the firmware does not start running until you do.
+ *
+ * ---
+ *
+ * ## Step 6: Document, Build and Test
+ *
+ * - Full Doxygen on the public API, `@ingroup modules`, and Constraints and Security sections in the header.
+ * - Known limitations and a `@todo` for every known gap. See @ref howto_todos "Tracking Work with TODOs".
+ * - Add the module to the module lists in `docs/mainpage.dox` and `docs/contributing/technical_docs.dox`.
+ * - Build as described in @ref howto_driver "How to Add a Driver". There is no automated test framework yet, so the PR must show clean build output and the serial output that demonstrates the behaviour.
+ *
+ * ---
+ *
+ * ## Common Mistakes
+ *
+ * | Mistake | Fix |
+ * |---------|-----|
+ * | Including a Pico SDK header (`pico/...` or `hardware/...`) in a module | Use a kernel API, or propose a new one |
+ * | Waiting in a loop inside the task | Check a condition each cycle and return |
+ * | Heavy work inside a callback | Defer it to the task |
+ * | Calling init before `k_init()` | `k_init()` first, always |
+ * | Assuming a registered task is running | Remember the task table can be full |
+ *
+ * ---
+ *
+ * ## Checklist
+ *
+ * - [ ] Files under `src/modules/<name>/`, naming `m_` and `m__`
+ * - [ ] Only kernel APIs are used
+ * - [ ] Task returns quickly and uses `k_time_elapsed()` for delays
+ * - [ ] Buffers are static, sized and documented, inputs checked
+ * - [ ] SPDX headers, full Doxygen and `@ingroup modules`
+ * - [ ] Builds without warnings, test output in the PR
+ * - [ ] Module lists in the docs updated
+ *
+ * ---
+ *
+ * **← Back** @ref howto_driver "How to Add a Driver"
+ * | **Next →** @ref howto_todos "Tracking Work with TODOs"
+ */

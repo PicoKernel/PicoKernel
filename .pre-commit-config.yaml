@@ -124,8 +124,8 @@ repos:
                 echo "MISSING SPDX-License-Identifier: GPL-3.0-or-later  →  $f"
                 fail=1
               fi
-              if ! grep -q "SPDX-FileCopyrightText: 2025 PicoKernel Contributors" "$f"; then
-                echo "MISSING SPDX-FileCopyrightText: 2025 PicoKernel Contributors  →  $f"
+              if ! grep -Eq "SPDX-FileCopyrightText: 20[0-9]{2}(-20[0-9]{2})? PicoKernel Contributors" "$f"; then
+                echo "MISSING SPDX-FileCopyrightText: <year> PicoKernel Contributors  →  $f"
                 fail=1
               fi
             done

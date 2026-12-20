@@ -57,19 +57,9 @@ PicoKernel enforces a strict layering policy as shown below:
 
 ![PicoKernel Current_Arch](docs/assets/readme/current-architecture.svg)
 
-| # | [Milestone](https://codeberg.org/PicoKernel/PicoKernel/milestones) | Status |
-|---|-----------|--------|
-| M1 | Toolchain / serial output | ✅ Complete |
-| M2 | Panic handler | ✅ Complete |
-| M3 | Memory allocator | ✅ Complete |
-| M4 | Cooperative round-robin scheduler | ✅ Complete    |
-| M5 | IPC | ✅ Complete  |
-| M6 | Flash storage (LittleFS) | ✅ Complete  |
-| M7 | Wi-Fi scan | ✅ Complete  |
-| M8 | Raw packet capture | ✅ Complete  |
-| M9 | Serial shell | 🔄 In progress |
+PicoKernel is pre-1.0 and under active development. See [ROADMAP.md](ROADMAP.md) for what is implemented, in progress and planned, and the [issue tracker](https://codeberg.org/PicoKernel/PicoKernel/issues) for current work.
 
-For roadmap and future architecture, see the [Developer Docs](https://picokernel.codeberg.page/PicoDocs/arch_overview.html)
+For the architecture in depth, see the [Developer Docs](https://picokernel.codeberg.page/PicoDocs/arch_overview.html).
 
 ---
 
@@ -111,9 +101,9 @@ PicoKernel uses a structured versioning scheme defined in `include/version.h`.
 
 | Segment | Meaning |
 |---------|---------|
-| `MAJOR` | Increments when a full milestone cycle is complete and stable |
-| `MINOR` | Increments per 2 milestones completed |
-| `PATCH` | Bugfixes, small improvements, documentation-only changes |
+| `MAJOR` | Incompatible API changes (from 1.0.0; before that, any release may change APIs) |
+| `MINOR` | New subsystems or features |
+| `PATCH` | Bug fixes, small improvements, documentation-only changes |
 | `-stage` | `alpha` = core subsystems still missing; `beta` = all subsystems present, testing; `rc.N` = release candidate; `stable` = stable release for production |
 | `.N` | Fix iteration within a stage |
 
@@ -121,16 +111,14 @@ PicoKernel uses a structured versioning scheme defined in `include/version.h`.
 
 | Version | Meaning |
 |---------|---------|
-| `0.1.0-alpha` | M1 + M2 done, actively building |
-| `0.2.0-alpha` | M3 + M4 done |
-| `0.3.0-alpha` | M5 + M6 done |
-| `0.4.0-beta` | M7 + M8 done, stabilising |
-| `0.5.0-beta` | M9 done |
-| `0.5.0-rc.1` | Hardening for v1 |
+| `0.4.0-beta` | Pre-1.0 beta release |
+| `0.4.1-beta` | Bug-fix release on the 0.4 line |
+| `0.5.0-beta` | Next minor release adding new features |
+| `0.5.0-rc.1` | Release candidate, hardening for v1 |
 | `1.0.0-stable` | First stable release |
 | `1.0.1-stable` | Critical hotfix to stable |
 
-The single source of truth for the current version is `include/version.h`
+The single source of truth for the current version is `include/version.h`. See the [versioning page](https://picokernel.codeberg.page/PicoDocs/versioning.html) for the full release policy.
 
 ---
 
@@ -154,7 +142,7 @@ Checkout the below section if you want to build the latest version from source.
 - A Raspberry-pi Pico 2W (atleast)
 - `arm-none-eabi-gcc` toolchain installed and on `PATH`
 - This section assumes you're on Linux
-- `cmake` ≥ 3.13
+- `cmake` ≥ 3.20
 - `ninja` or `make`
 - Pico SDK submodule initialised (see below)
 - `picotool` or `openocd` for flashing (optional)
@@ -175,7 +163,7 @@ cmake .. -DPICO_BOARD=pico2_w
 cmake --build . -j$(nproc)
 ```
 
-The build produces `picokernel.uf2` and `picokernel.elf` in `build/`.
+The build produces `PicoKernel.uf2` and `PicoKernel.elf` in `build/`.
 
 #### Flash
 
@@ -183,7 +171,7 @@ The build produces `picokernel.uf2` and `picokernel.elf` in `build/`.
 
 ```bash
 # Hold BOOTSEL while connecting USB, Raspberry-pi Pico will appear as a storage device, release BOOTSEL.
-cp build/picokernel.uf2 /run/media/$USER/RPI-RP2/ # OR WHATEVER THE PATH TO RASPBERRY-PI IS.
+cp build/PicoKernel.uf2 /run/media/$USER/RPI-RP2/ # OR WHATEVER THE PATH TO RASPBERRY-PI IS.
 
 #NOTE : If you downloaded one of our releases, you must have got a .uf2, you can copy that .uf2 to the Raspberry-pi and it will reboot automatically
 ```
@@ -192,7 +180,7 @@ cp build/picokernel.uf2 /run/media/$USER/RPI-RP2/ # OR WHATEVER THE PATH TO RASP
 
 ```bash
 openocd -f interface/cmsis-dap.cfg -f target/rp2350.cfg \
-  -c "program build/picokernel.elf verify reset exit"
+  -c "program build/PicoKernel.elf verify reset exit"
 ```
 
 #### Serial output

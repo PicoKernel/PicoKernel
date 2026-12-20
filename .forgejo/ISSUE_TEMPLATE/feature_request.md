@@ -1,11 +1,23 @@
 ---
 name: Feature Request
-about: New capability or improvement
-labels: enhancement
+about: Propose a new capability or an improvement
+labels: Enhancement
 ---
 
-## What do you want?
+## Problem / Use Case
+<!-- What are you trying to do, and what prevents you today? -->
 
-## Why is it needed?
+## Proposed Solution
+<!-- Describe the behaviour you would like. A rough design is welcome but optional. -->
 
-## Proposed approach (optional)
+## Alternatives Considered
+
+## Affected Layer
+
+- [ ] Kernel
+- [ ] Drivers
+- [ ] Modules
+- [ ] Interface
+- [ ] Build / CI / Docs
+
+## Additional Context

@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Questions and discussion
+    url: https://discord.gg/Ucb9xt8B6r
+    about: Ask questions and discuss ideas with the community.
+  - name: Report a security vulnerability
+    url: https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/SECURITY.md
+    about: Please report vulnerabilities privately, following SECURITY.md.

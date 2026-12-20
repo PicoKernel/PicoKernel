@@ -44,11 +44,11 @@
  * | SPDX header | Every `.c`, `.h`, and `.dox` file must carry relevant SPDX block |
  * | No proprietary code | Do not submit code you do not have the right to contribute |
  * | No license contamination | Do not introduce dependencies with incompatible licenses |
- * | DCO | By opening a PR, you confirm the contribution is your own work or appropriately licensed |
+ * | Right to contribute | You may only submit work you wrote yourself, or work you have permission to submit under GPL-3.0-or-later |
  *
- * By opening a Pull Request, you confirm:
- * > *"I have the right to submit this contribution, and I agree it will be
- * > distributed under GPL-3.0-or-later."*
+ * Contributions are accepted under the project's license. By submitting a
+ * pull request, you state that you have the right to submit the contribution
+ * and that it may be distributed under GPL-3.0-or-later.
  *
  * See [LICENSE](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/LICENSES/).
  *
@@ -122,7 +122,7 @@
  * | [Codeberg Issues](https://codeberg.org/PicoKernel/PicoKernel/issues) | Bug reports, feature requests, design proposals |
  * | Pull Request comments | Code-level discussion |
  * | Issue comments | Design and planning discussion |
- * | [Discord](https://discord.gg/Ucb9xt8B6r) | For general stuff | 
+ * | [Discord](https://discord.gg/Ucb9xt8B6r) | For general stuff |
  *
  * For significant architectural changes, open an issue for discussion before
  * writing code. A PR that changes architecture without prior discussion is

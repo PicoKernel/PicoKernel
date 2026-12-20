@@ -1,13 +1,20 @@
+#!/usr/bin/env python3
 # SPDX-FileCopyrightText: 2025 PicoKernel Contributors
 # SPDX-License-Identifier: GPL-3.0-or-later
-#!/usr/bin/env python3
+"""Extract Doxygen @todo annotations from the source tree as JSON.
+
+Tags are validated against the repository's labels when --labels FILE is given
+(a JSON list of label names written by `sync_todos.py labels`). Without it, a
+built-in default set is used, which keeps local runs working offline.
+"""
+import argparse
 import re
 import sys
 import json
 import hashlib
 from pathlib import Path
 
-VALID_TAGS = {
+DEFAULT_TAGS = {
     "Bug",
     "Cleanup",
     "Docs",
@@ -34,7 +41,13 @@ def fingerprint(file: str, tags: list, description: str) -> str:
         f"{file}:{','.join(tags)}:{description}".encode()
     ).hexdigest()[:8]
 
-def parse_file(path: Path) -> list:
+def load_valid_tags(labels_file) -> set:
+    if not labels_file:
+        return set(DEFAULT_TAGS)
+    with open(labels_file, encoding="utf-8") as fh:
+        return set(json.load(fh))
+
+def parse_file(path: Path, valid_tags: set) -> list:
     results = []
     text = path.read_text(errors="replace")
     for lineno, line in enumerate(text.splitlines(), start=1):
@@ -43,9 +56,10 @@ def parse_file(path: Path) -> list:
             continue
         tags = TAG_RE.findall(m.group(1))
         for tag in tags:
-            if tag not in VALID_TAGS:
+            if tag not in valid_tags:
                 raise ValueError(
-                    f"{path}:{lineno}: Invalid TODO tag '{tag}'"
+                    f"{path}:{lineno}: Invalid TODO tag '{tag}' "
+                    f"(valid: {', '.join(sorted(valid_tags))})"
                 )
         description = m.group(2).strip()
         results.append({
@@ -58,12 +72,21 @@ def parse_file(path: Path) -> list:
     return results
 
 def main():
-    root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("root", nargs="?", default=".", help="directory to scan")
+    ap.add_argument("--labels", help="JSON list of valid tag names")
+    args = ap.parse_args()
+
+    valid_tags = load_valid_tags(args.labels)
     todos = []
     for ext in {".c", ".h", ".cpp", ".hpp"}:
-        for f in root.rglob(f"*{ext}"):
-            todos.extend(parse_file(f))
+        for f in Path(args.root).rglob(f"*{ext}"):
+            todos.extend(parse_file(f, valid_tags))
     print(json.dumps(todos, indent=2))
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except ValueError as err:
+        print(f"error: {err}", file=sys.stderr)
+        sys.exit(1)

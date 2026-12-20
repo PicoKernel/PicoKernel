@@ -24,7 +24,8 @@
  * | I want to… | Go to |
  * |------------|-------|
  * | Understand the architecture | @ref arch_overview "Architecture Overview" |
- * | Check milestone progress | @ref milestones "Milestones & Roadmap" |
+ * | Check project status and roadmap | [ROADMAP](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/ROADMAP.md) |
+ * | Understand versions and releases | @ref versioning "Versioning & Releases" |
  * | Make my first contribution | @ref workflow_contrib "Contributing Workflow" |
  * | Understand the git strategy | @ref git_workflow "Git Workflow" |
  * | Read the coding standards | @ref coding_style "Coding Style" |
@@ -52,7 +53,7 @@
  * | **Educational** | Every subsystem is documented, explained, and reviewable. |
  * | **Production-quality** | Engineering discipline is enforced from day one. |
  * | **Security-conscious** | Canary values, debug gates, and strict layering are not afterthoughts. |
- * | **Incremental** | Each milestone ships a complete, tested subsystem before the next begins. |
+ * | **Incremental** | Each subsystem is delivered complete and documented before others build on it. |
  *
  * ---
  *
@@ -75,7 +76,7 @@
  * ## Architecture at a Glance
  *
  * @verbatim
- 
+
     ┌────────────────┐                  ┌────────────────┐
     │   Interfaces   │─────────────────►│                │
     │  (web, shell)  │ commands,        │                │
@@ -85,14 +86,14 @@
     │    Modules     │─────────────────►│                │
     │ (NFC, WiFi, …) │◄─────────────────│                │
     └────────────────┘  dispatch        └────────────────┘
- 
+
     Rules (enforced at review):
       Interfaces  → Kernel  (directly, including scheduler calls)
       Modules     → Kernel  (task registration, IPC, requests)
       Kernel      → Modules (scheduler dispatch only)
       Kernel      → Drivers (exclusive, no other layer touches drivers)
       Drivers     → Pico SDK → Hardware
- 
+
   @endverbatim
  *
  * Architecture diagrams live in the project README.
@@ -124,7 +125,7 @@
  * | Page | What you will find |
  * |------|--------------------|
  * | @subpage arch_overview "Architecture Overview" | Layer model, architectural rules, violation policy |
- * | @subpage milestones "Milestones & Roadmap" | Progress, milestone descriptions, versioning |
+ * | @subpage versioning "Versioning & Releases" | Version format, release stages, release policy |
  * | @subpage workflow_contrib "Contributing Workflow" | Fork, branch, PR, review checklist |
  * | @subpage git_workflow "Git Workflow" | Branch strategy, naming, merge and release flow |
  * | @subpage coding_style "Coding Style" | Naming conventions, C guidelines, comment standards |
@@ -132,14 +133,22 @@
  * | @subpage security_principles "Security Principles" | Memory safety, debug gates, panic policy |
  * | @subpage contributor_expectations "Contributor Expectations" | Licensing, testing, review expectations |
  *
+ * ### Guides
+ *
+ * | Page | What you will find |
+ * |------|--------------------|
+ * | @subpage howto_driver "How to Add a Driver" | Layer rules, files, kernel wrapper, testing |
+ * | @subpage howto_module "How to Add a Module" | Cooperative tasks, callbacks, local testing |
+ * | @subpage howto_todos "Tracking Work with TODOs" | Writing todo tags and how they sync with issues |
+ *
  * ### Technical Documentation
  *
  * | Group | Contents |
  * |-------|----------|
  * | @subpage technical_docs "Technical Docs Portal" | Entry point for all code-level documentation |
  * | @ref kernel "Kernel API" | Allocator, scheduler, IPC, panic, state machine |
- * | @ref drivers "Drivers" | UART, SPI, I2C, GPIO, timer |
- * | @ref modules "Modules" | NFC, sub-GHz, HID, UI, IR |
+ * | @ref drivers "Drivers" | CYW43 Wi-Fi, flash filesystem, hardware timer |
+ * | @ref modules "Modules" | Packet capture |
  * | @ref interface "Interfaces" | Web terminal, serial shell |
  *
  * ---
@@ -149,12 +158,13 @@
  * ### New contributor
  * 1. This page
  * 2. @ref arch_overview "Architecture Overview"
- * 3. @ref milestones "Milestones & Roadmap"
+ * 3. [Project roadmap](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/ROADMAP.md)
  * 4. @ref workflow_contrib "Contributing Workflow"
  * 5. @ref git_workflow "Git Workflow"
  * 6. @ref coding_style "Coding Style"
  * 7. @ref docs_style "Documentation Style"
- * 8. Pick a subsystem from @ref technical_docs "Technical Docs"
+ * 8. @ref howto_driver "How to Add a Driver" or @ref howto_module "How to Add a Module"
+ * 9. Pick a subsystem from @ref technical_docs "Technical Docs"
  *
  * ### Kernel contributor
  * 1. @ref arch_overview "Architecture Overview"
@@ -172,23 +182,12 @@
  *
  * ---
  *
- * ## Milestone Status
+ * ## Project Status
  *
- * | # | Milestone | Status | Version |
- * |---|-----------|--------|---------|
- * | M1 | Toolchain / serial output | ✅ Complete | `0.1.0-alpha` |
- * | M2 | Panic handler | ✅ Complete | `0.1.0-alpha` |
- * | M3 | Memory allocator | ✅ Complete | `0.2.0-alpha` |
- * | M4 | Cooperative round-robin scheduler | ✅ Complete | `0.2.0-alpha` |
- * | M5 | IPC primitives | 🔄 In progress | `0.3.0-alpha` |
- * | M6 | Flash storage (LittleFS) | 🔄 In progress | `0.3.0-alpha` |
- * | M7 | Wi-Fi scan | ⬜ Planned | `0.4.0-beta` |
- * | M8 | Raw packet capture | ⬜ Planned | `0.4.0-beta` |
- * | M9 | Serial shell | ⬜ Planned | `0.5.0-beta` |
- * | M10 | System stress test | ⬜ Planned | `0.5.0-beta` |
- *
- * Full tracking and details: @ref milestones "Milestones & Roadmap" |
- * [Codeberg Milestones](https://codeberg.org/PicoKernel/PicoKernel/milestones)
+ * PicoKernel is pre-1.0 and under active development. What is implemented,
+ * in progress and planned is tracked in the [roadmap](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/ROADMAP.md) and in the
+ * [issue tracker](https://codeberg.org/PicoKernel/PicoKernel/issues).
+ * Version numbering and release stages are described in @ref versioning "Versioning & Releases".
  *
  * ---
  *

@@ -13,7 +13,7 @@
  * @page arch_overview Architecture Overview
  *
  * **← Back** @ref index "Developer Wiki"
- * | **Next →** @ref milestones "Milestones & Roadmap"
+ * | **Next →** @ref versioning "Versioning & Releases"
  *
  * ---
  *
@@ -21,7 +21,7 @@
  *
  * | | |
  * |-|-|
- * | @ref index "Developer Wiki" | @ref milestones "Milestones" |
+ * | @ref index "Developer Wiki" | @ref versioning "Versioning & Releases" |
  * | @ref workflow_contrib "Contributing" | @ref security_principles "Security Principles" |
  * | @ref technical_docs "Technical Docs" | @ref kernel "Kernel API" |
  *
@@ -35,11 +35,11 @@
  *
  * ## Architecture Diagrams
  *
- * ### Current Architecture (M10 Target)
+ * ### Target Architecture (v1.0)
  *
- * The diagram below reflects the architecture as it will stand at M10 the v1.0.0 milestone. All subsystems shown are either complete or actively in progress.
+ * The diagram below shows the architecture planned for v1.0.0. Not every component shown is implemented yet; see the [roadmap](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/ROADMAP.md) for current status.
  *
- * @image html architecture-m10.svg "PicoKernel Architecture - M10 Target" width=70%
+ * @image html architecture-m10.svg "PicoKernel Architecture - v1.0 Target" width=70%
  *
  * ### Long-Term Vision
  *
@@ -156,5 +156,5 @@
  * ---
  *
  * **← Back** @ref index "Developer Wiki"
- * | **Next →** @ref milestones "Milestones & Roadmap"
+ * | **Next →** @ref versioning "Versioning & Releases"
  */

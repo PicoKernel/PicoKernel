@@ -22,7 +22,7 @@
  * | | |
  * |-|-|
  * | @ref index "Developer Wiki" | @ref workflow_contrib "Contributing Workflow" |
- * | @ref coding_style "Coding Style" | @ref milestones "Milestones & Roadmap" |
+ * | @ref coding_style "Coding Style" | @ref versioning "Versioning & Releases" |
  *
  * ---
  *
@@ -145,13 +145,14 @@
  * git merge --no-ff dev
  *
  * # 4. Tag and push
- * git tag -a v0.3.0-alpha -m "Release 0.3.0-alpha: M5 + M6 complete"
+ * git tag -a v0.3.0-alpha -m "Release 0.3.0-alpha"
  * git push origin main --tags
  * @endcode
  *
- * @note The version bump action fires automatically on tag push and updates
- * `include/version.h`, `docs/Doxyfile`, and the README badge.
- * Manual bump in step 2 is only needed if the action has not run yet.
+ * @note Tag builds stamp the tag's version into the firmware at build time, and the
+ * version bump action then commits the same version to `include/version.h`,
+ * `CMakeLists.txt`, `docs/Doxyfile` and the README badge on `main`.
+ * The manual bump in step 2 is optional and only keeps `dev` in sync.
  *
  * ---
  *
@@ -186,7 +187,7 @@
  * | | |
  * |-|-|
  * | @ref workflow_contrib "Contributing Workflow" | Day-to-day PR process |
- * | @ref milestones "Milestones & Roadmap" | When versions bump |
+ * | @ref versioning "Versioning & Releases" | Version format and release stages |
  * | @ref contributor_expectations "Contributor Expectations" | Ownership and licensing |
  *
  * ---

@@ -1,0 +1,107 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0
+ * SPDX-FileCopyrightText: 2025 PicoKernel Contributors
+ */
+
+/**
+ * @file howto_todos.dox
+ * @author PicoKernel Project
+ * @date 14-12-2026
+ * @brief Guide: writing todo annotations and how they sync with issues.
+ */
+
+/**
+ * @page howto_todos Tracking Work with TODOs
+ *
+ * **← Back** @ref howto_module "How to Add a Module"
+ * | **Next →** @ref index "Developer Wiki"
+ *
+ * ---
+ *
+ * ## Quick Links
+ *
+ * | | |
+ * |-|-|
+ * | @ref index "Developer Wiki" | @ref docs_style "Documentation Style" |
+ * | @ref howto_driver "How to Add a Driver" | @ref howto_module "How to Add a Module" |
+ *
+ * ---
+ *
+ * ## Overview
+ *
+ * Known gaps, missing features and planned work are written down as `@todo` tags in the source. A CI workflow turns each one into an issue on Codeberg, keeps the two in sync, and closes the issue when the tag is removed. You never create or close these issues by hand.
+ *
+ * ---
+ *
+ * ## Writing a `@todo`
+ *
+ * Put it in the file header comment or next to the code it concerns, on a single line:
+ *
+ * ```
+ * @todo [Kernel] [Enhancement] Add backward coalescing to the allocator free path.
+ * ```
+ *
+ * | Part | Rule |
+ * |------|------|
+ * | Tags | One or more `[Label]` tags, then the description |
+ * | Tag names | Must be an existing label on the Codeberg repository, spelled and cased exactly. Use only letters, digits, `_`, `.` and `-` in the label name, because a tag cannot contain spaces |
+ * | Description | The rest of the line. Keep the whole `@todo` on one line |
+ * | Scope | One actionable task per `@todo`, written so it makes sense as an issue title and body without the surrounding code |
+ *
+ * Use a subsystem label (`Kernel`, `Driver`, `Module`, `Interface`) and a type label (`Enhancement`, `Bug`, `Cleanup`, `Docs`, `Perf`), as in @ref docs_style "Documentation Style".
+ *
+ * ---
+ *
+ * ## How the Sync Works
+ *
+ * The workflow runs on every push to `main` that changes `.c` or `.h` files, and it can be started by hand from the Actions tab.
+ *
+ * 1. It fetches the repository's labels from Codeberg. Labels are managed only on Codeberg, so adding a new label there makes it usable in a `@todo` straight away, with no change to the workflow or scripts.
+ * 2. It parses every `@todo` under `src/` and rejects tags that are not labels.
+ * 3. It compares the result with the issues that carry the `Todo` label.
+ *
+ * | Situation | Result |
+ * |-----------|--------|
+ * | New `@todo` | An issue is opened, labelled `Todo` plus your tags. A run opens at most 5 new issues by default, and the rest follow on later runs |
+ * | `@todo` removed from the source | The issue is closed with a comment naming the commit |
+ * | `@todo` returns after being removed | The issue is reopened |
+ * | `@todo` moves to another line | The source location in the issue is updated |
+ * | Issue closed by hand while the `@todo` still exists | It stays closed and the run prints a warning |
+ *
+ * Each issue is matched to its `@todo` by a fingerprint made from the file path, the tags and the description text. Changing any of these closes the old issue and opens a new one, so avoid rewording a `@todo` without a reason. Moving it within the file, or to another line, is fine.
+ *
+ * ---
+ *
+ * ## Resolving a `@todo`
+ *
+ * 1. Do the work.
+ * 2. Delete the `@todo` line in the same pull request.
+ * 3. Merge to `main`. The issue is closed automatically.
+ *
+ * Mention the issue number in the PR description so reviewers can follow it.
+ *
+ * ---
+ *
+ * ## Checking Locally
+ *
+ * Run the parser to see what the workflow will see:
+ *
+ * ```
+ * python3 scripts/parse_todos.py src/
+ * ```
+ *
+ * Offline, tags are checked against a built-in default list. In CI they are checked against the real repository labels, so a tag that passes locally can still be rejected if the label does not exist on Codeberg.
+ *
+ * ---
+ *
+ * ## For Maintainers
+ *
+ * - To preview a run, start the workflow from the Actions tab with `dry_run` enabled. It prints what it would do and changes nothing.
+ * - The workflow refuses to close most open `Todo` issues in one run, which usually means the parser or a path is broken. Check the cause, then start it by hand with `force_close` if the closures are intended.
+ * - `max_new` sets how many new issues one run may open.
+ * - The scripts are `scripts/parse_todos.py` and `scripts/sync_todos.py`. The workflow needs the `ISSUE_TOKEN` secret.
+ *
+ * ---
+ *
+ * **← Back** @ref howto_module "How to Add a Module"
+ * | **Next →** @ref index "Developer Wiki"
+ */

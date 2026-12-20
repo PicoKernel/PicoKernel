@@ -12,7 +12,7 @@
 /**
  * @page workflow_contrib Contributing Workflow
  *
- * **← Back** @ref milestones "Milestones & Roadmap"
+ * **← Back** @ref versioning "Versioning & Releases"
  * | **Next →** @ref git_workflow "Git Workflow"
  *
  * @note Read @ref arch_overview "Architecture Overview" before writing code.
@@ -128,8 +128,7 @@
  * | Resource | Purpose |
  * |----------|---------|
  * | [Codeberg Issues](https://codeberg.org/PicoKernel/PicoKernel/issues) | All open work items |
- * | [Codeberg Milestones](https://codeberg.org/PicoKernel/PicoKernel/milestones) | Milestone-scoped work |
- * | @ref milestones "Milestones & Roadmap" | Planned subsystems and deliverables |
+ * | [Roadmap](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/ROADMAP.md) | Planned subsystems and priorities |
  *
  * @attention Always check that an issue is unassigned and not already in progress
  * before starting work. Comment on the issue and ask it be assigned to you.
@@ -147,6 +146,6 @@
  *
  * ---
  *
- * **← Back** @ref milestones "Milestones & Roadmap"
+ * **← Back** @ref versioning "Versioning & Releases"
  * | **Next →** @ref git_workflow "Git Workflow"
  */

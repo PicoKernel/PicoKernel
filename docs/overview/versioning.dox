@@ -1,0 +1,67 @@
+/* SPDX-License-Identifier: CC-BY-SA-4.0
+ * SPDX-FileCopyrightText: 2025 PicoKernel Contributors
+ */
+
+/**
+ * @file versioning.dox
+ * @author PicoKernel Project
+ * @date 12-12-2026
+ * @brief Version format and release policy.
+ */
+
+/**
+ * @page versioning Versioning & Releases
+ *
+ * **← Back** @ref arch_overview "Architecture Overview"
+ * | **Next →** @ref workflow_contrib "Contributing Workflow"
+ *
+ * ---
+ *
+ * ## Quick Links
+ *
+ * | | |
+ * |-|-|
+ * | @ref index "Developer Wiki" | @ref git_workflow "Git Workflow" |
+ * | [Roadmap](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/ROADMAP.md) | [Releases](https://codeberg.org/PicoKernel/PicoKernel/releases) |
+ *
+ * ---
+ *
+ * ## Version Format
+ *
+ * `MAJOR.MINOR.PATCH-stage.N`
+ *
+ * | Segment | Meaning |
+ * |---------|---------|
+ * | `MAJOR` | Incompatible API changes. Before 1.0.0, any release may change APIs. |
+ * | `MINOR` | New subsystems or features. |
+ * | `PATCH` | Bug fixes, small improvements and documentation-only changes. |
+ * | `-stage` | `alpha` = core subsystems still missing; `beta` = all subsystems present, testing; `rc.N` = release candidate; `stable` = stable release for production |
+ * | `.N` | Fix iteration within a stage. |
+ *
+ * ## Examples
+ *
+ * | Version | Meaning |
+ * |---------|---------|
+ * | `0.4.0-beta` | Pre-1.0 beta release |
+ * | `0.4.1-beta` | Bug-fix release on the same line |
+ * | `0.5.0-beta` | Next minor release adding new features |
+ * | `0.5.0-rc.1` | Release candidate for v1 |
+ * | `1.0.0-stable` | First stable release |
+ * | `1.0.1-stable` | Critical fix to a stable release |
+ *
+ * ## Single Source of Truth
+ *
+ * `include/version.h` holds the version. On a tag push the build stamps the
+ * tag's version into the firmware, and the version bump workflow commits the
+ * same version to `main`. See @ref git_workflow "Git Workflow" for the release steps.
+ *
+ * ## Roadmap
+ *
+ * Planned and in-progress work is tracked in the [roadmap](https://codeberg.org/PicoKernel/PicoKernel/src/branch/main/ROADMAP.md)
+ * and in the [issue tracker](https://codeberg.org/PicoKernel/PicoKernel/issues).
+ *
+ * ---
+ *
+ * **← Back** @ref arch_overview "Architecture Overview"
+ * | **Next →** @ref workflow_contrib "Contributing Workflow"
+ */
